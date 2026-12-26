@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://video-game-index.github.io/schema/vgi-manifest-0.1.json",
+  "title": "VGI game manifest (vgi.json), draft 0.1",
+  "type": "object",
+  "required": [
+    "vgi",
+    "id",
+    "name",
+    "version",
+    "entry",
+    "class",
+    "interfaces",
+    "players",
+    "rating",
+    "monetization",
+    "icons"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-[a-z0-9-]+$": {}
+  },
+  "properties": {
+    "vgi": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+){2,}$",
+      "description": "Reverse-DNS id, e.g. org.example.mygame"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "entry": {
+      "type": "string",
+      "default": "index.html"
+    },
+    "class": {
+      "enum": [
+        "pocket",
+        "arcade",
+        "classic3d",
+        "modern3d",
+        "showcase"
+      ]
+    },
+    "budgetNotes": {
+      "type": "string",
+      "description": "Why the game exceeds its class budgets, if it does"
+    },
+    "interfaces": {
+      "type": "object",
+      "required": [
+        "base"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "enum": [
+            "gamepad",
+            "touch",
+            "keyboard-mouse"
+          ]
+        },
+        "addons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "touch",
+              "keyboard-mouse",
+              "motion-pointer",
+              "mic",
+              "camera"
+            ]
+          }
+        }
+      }
+    },
+    "players": {
+      "type": "object",
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "webgpu",
+          "wasm-threads",
+          "memory64",
+          "4k",
+          "rumble",
+          "players-4",
+          "mic",
+          "camera",
+          "network"
+        ]
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "hostname"
+          },
+          "description": "Every domain the game contacts"
+        },
+        "dataCollected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rating": {
+      "type": "object",
+      "required": [
+        "descriptors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "descriptors": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "none",
+              "mild",
+              "moderate",
+              "strong"
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "violence",
+              "blood",
+              "language",
+              "sexual",
+              "fear",
+              "gambling-like",
+              "user-chat",
+              "user-content",
+              "online"
+            ]
+          }
+        },
+        "regional": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "e.g. {\"ESRB\": \"E\", \"PEGI\": \"7\"}"
+        }
+      }
+    },
+    "monetization": {
+      "type": "object",
+      "required": [
+        "purchases",
+        "ads",
+        "paidRandomItems"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "purchases": {
+          "type": "boolean"
+        },
+        "ads": {
+          "type": "boolean"
+        },
+        "paidRandomItems": {
+          "type": "boolean"
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "BCP 47 tags, e.g. en, fr-CA"
+    },
+    "icons": {
+      "type": "object",
+      "required": [
+        "icon",
+        "banner"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "icon": {
+          "type": "string",
+          "description": "512x512 PNG"
+        },
+        "banner": {
+          "type": "string",
+          "description": "1920x1080 PNG or JPEG"
+        }
+      }
+    }
+  }
+}
