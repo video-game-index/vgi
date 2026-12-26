@@ -10,4 +10,10 @@ An open specification for HTML5 games that run on TV consoles and other living-r
 
 Any OS with a compatible web engine can implement VGI. [TVES](https://github.com/video-game-index/tves) is the reference system.
 
-**Status:** early draft, no spec text yet. See [docs/DRAFT.md](docs/DRAFT.md). Planned licences: CC BY 4.0 plus a royalty-free patent promise for the spec, and Apache-2.0 for code. Not final yet.
+**Status:** early draft, no spec text yet. See [docs/DRAFT.md](docs/DRAFT.md).
+
+## Licence
+
+- **The specification** (documents in this repository) is under the [Community Specification License 1.0](LICENSE). Anyone may implement VGI, including in closed and commercial products. Contributors make a patent promise to implementers.
+- **Code meant to ship inside games** (the runtime library, schemas, examples and tests, once added) is under [0BSD](LICENSES/0BSD.txt), so games can bundle it with no notice required.
+- Neither licence grants rights to the VGI or TVES names, logos or compatibility marks.
