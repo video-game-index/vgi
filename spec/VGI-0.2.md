@@ -1,6 +1,6 @@
-# Video Game Index (VGI) 0.1 (draft)
+# Video Game Index (VGI) 0.2 (draft)
 
-**Status:** working draft, 2026-12-26. Anything may change before 1.0. Numbers marked *provisional* are placeholders until they're measured on real hardware.
+**Status:** working draft, 2026-12-27. Changes since 0.1 are listed in section 21. Anything may change before 1.0. Numbers marked *provisional* are placeholders until they're measured on real hardware.
 
 The key words MUST, SHOULD and MAY are used as in RFC 2119.
 
@@ -11,11 +11,14 @@ VGI is an open standard for HTML5 games that run on living-room consoles and oth
 - **Game Classes:** the expected scale of a game, with recommended budgets.
 - **The VGI score:** a performance scale for devices.
 - **Interfaces:** the base input a game is built for, plus optional add-ons.
+- **Runtimes:** web (the default), Flatpak and Windows.
 - **The game package and manifest** (`vgi.json`).
 - **The runtime API** (`vgi.js`) between a game and the system running it.
 - **Rules** for the game lifecycle, permissions, content, saves, accessibility and battery use.
 
 A **runtime** is any system that runs VGI games (for example TVES, a fork, or a browser shell on a PC). A runtime MAY use any operating system and any web engine that provides the features in section 4.
+
+In this document, a *runtime* in the sense of "system that runs games" is called a **console**, and the word **runtime type** names how a game is built (section 16).
 
 ## 2. Game Classes
 
@@ -91,6 +94,8 @@ A game is a zip file (`.vgi`) with `vgi.json` at its root. The schema is in [`sc
 - `class`, `interfaces.base`, `interfaces.addons`, `players.min` / `players.max`
 - `features` (section 4), `permissions` (section 9), `rating` (section 10), `monetization` (section 11)
 - `languages`, `icons` (512×512 icon, 1920×1080 banner), `budgetNotes`
+- `runtime` (section 16), `links` (section 17), `licence` (section 18)
+- Fields starting with `x-` are reserved for vendor and fork extensions. Consoles MUST ignore `x-` fields they don't understand.
 
 A runtime serves each game from **its own origin**, so a game's storage is separate from every other game's. A runtime MUST NOT load a package whose manifest fails validation.
 
@@ -108,6 +113,9 @@ Games include `vgi.js` (0BSD). It talks to the runtime through `window.vgiHost` 
 | `vgi.player` | The current player profile (name, avatar, language) |
 | `vgi.system` | Language, controller type, accessibility settings, `childSafe`, score, features |
 | `vgi.quit()` | Return to the runtime's menu |
+| `vgi.openLink(name)` | Show a link from the manifest's `links` (section 17) |
+| `vgi.licence.check()` → status | Whether the player holds a valid licence (section 18) |
+| `vgi.system.runtime` | Name and version of the console, so one build can hide web-only UI |
 
 ## 8. Display and audio
 
@@ -157,6 +165,54 @@ On battery-powered devices, and for the "battery friendly" mark on any device:
 - No busy-wait loops. Timers no faster than needed. Wake lock only during play.
 - Measured stand-ins (*provisional*): main thread busy under 10 % while idle in a menu.
 
-## 16. Not yet in 0.1
+## 16. Runtime types
 
-The benchmark and the score's class minimums, the checker and conformance suite, the store catalogue format, online play, achievements, cloud saves, HDR, portrait layouts, asset provenance (AI-generated and licence lists), and versioning rules.
+A game declares one runtime type in `runtime.type`. Class and runtime type are independent: a `classic3d` game can be web or Flatpak.
+
+| Type | Requires | Notes |
+|---|---|---|
+| `web` | A web engine that passes the VGI feature tests (section 4) | **The default.** Only `web` games can carry the "VGI compatible" mark, because only they run on every console |
+| `flatpak` | Flatpak on Linux | `runtime.ref` names the Flatpak app, `runtime.base` the frozen Flatpak runtime and version (for example `org.freedesktop.Platform//24.08`), and `runtime.arch` lists `aarch64` and/or `x86_64`. Also called **VGI Native** |
+| `windows` | Windows, or Proton on Linux | `runtime.arch` is `x86_64` (or `arm64` for Windows on ARM builds). Consoles without x86 hardware MUST NOT offer `x86_64` builds |
+
+`android` is reserved for a later version. Stores MUST filter by runtime type, processor type and score, so a console never offers a game it can't run.
+
+Native runtime types (`flatpak`, `windows`) follow every rule in this spec that doesn't depend on the web: gamepad rules, classes, rating, money, saves, accessibility and battery. Where they can't use `vgi.js`, stores carry the same information in their catalogue (section 19).
+
+## 17. Full screen, links and leaving the game
+
+- **The console owns the screen.** Web games MUST NOT call the Fullscreen API, and MUST NOT show fullscreen, exit, close or "back to site" buttons. The console always shows games full screen, and Home is the way out.
+- Games MUST NOT navigate away, open new windows or tabs, or embed pages from other sites. Consoles block these.
+- Games MUST NOT include web-portal ad scripts, "more games" widgets, or "download our app" banners when `vgi.system.runtime` is present.
+- Developer links go in the manifest's `links`: `website`, `support`, `donate` and `social` (a list), each an HTTPS URL. The console shows them on the game's store page and in its Home overlay. A game MAY call `vgi.openLink(name)`, and the console then shows the link as a **QR code** to open on a phone, never as a browser on the TV.
+- In child-safe mode, consoles MUST hide `donate` and `social` links.
+
+## 18. Licences (optional DRM hooks)
+
+VGI doesn't handle payments. Stores and forks do. VGI only defines optional hooks so that paid games work the same way everywhere:
+
+- A game without a `licence` field is **DRM-free**. Consoles MUST NOT require a licence for it.
+- `licence.store` names the store whose signed licence the game needs (an HTTPS origin), and `licence.keyId` names the store's public key.
+- A **licence file** is a small JSON document (game id, account id, issue date, optional expiry) signed by the store with Ed25519. The console checks the signature **offline** before launching. Stores MAY set an expiry for rentals or subscriptions, and MUST NOT require an online check for a bought game.
+- `vgi.licence.check()` lets a web game ask the console for the result. Native games use the same file through a small library (to be published).
+- `licence.encrypted: true` means the package is encrypted for one device, with a key that the console holds. Consoles that can't do this MUST NOT offer such games. This discourages casual copying. It can't stop someone with full access to the device.
+
+The exact file format and the key format are left for a later version.
+
+## 19. Stores and catalogues
+
+- A **VGI web store** serves a catalogue (format to be defined) listing each game's manifest, download URL and price. Payment and accounts are the store's business.
+- A **VGI Flatpak store** is an ordinary Flatpak repository whose AppStream metadata carries:
+  - `<supports>` or `<requires>` with `<control>gamepad</control>` (or `tv-remote`). Consoles in TV mode MUST list only apps that declare one of these.
+  - `<display_length>` covering TV sizes.
+  - `<content_rating type="oars-1.1">` for the rating.
+  - `<custom>` keys `vgi:version`, `vgi:class`, `vgi:interfaces` (comma-separated) and `vgi:links-donate` and similar.
+- Paid Flatpak stores MAY use Flatpak's token-based authenticator for downloads, plus the licence file in section 18 for launches.
+
+## 20. Not yet in 0.2
+
+The benchmark and the score's class minimums, the checker and conformance suite, the web store catalogue format, the licence file and key formats, the `android` runtime type, online play, achievements, cloud saves, HDR, portrait layouts, asset provenance (AI-generated and licence lists), and versioning rules.
+
+## 21. Changes since 0.1
+
+Added runtime types (section 16), the rules on full screen, links and leaving the game (17), optional licence hooks (18), and stores and catalogues including Flatpak stores through AppStream (19). Added `x-` extension fields and the new API calls `vgi.openLink`, `vgi.licence.check` and `vgi.system.runtime`.

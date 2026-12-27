@@ -1,15 +1,19 @@
 # Building a VGI game: instructions for AI developers
 
-Follow these rules when you make an HTML5 game for VGI runtimes (TVES consoles, PCs, handhelds, phones). Full detail is in [spec/VGI-0.1.md](spec/VGI-0.1.md). VGI 0.1 is a draft.
+Follow these rules when you make an HTML5 game for VGI runtimes (TVES consoles, PCs, handhelds, phones). Full detail is in [spec/VGI-0.2.md](spec/VGI-0.2.md). VGI 0.2 is a draft.
 
 ## Before writing code
 1. **Pick a Game Class** (`pocket`, `arcade`, `classic3d`, `modern3d`, `showcase`) from the game's idea, and stay inside its budgets (spec section 2). A visual novel is `pocket`: it should never need gigabytes of memory.
 2. Choose the **base interface**: `gamepad` for standard VGI games. Add `touch` or other add-ons only if you implement them fully.
-3. Write `vgi.json` first and validate it against `schema/vgi-manifest.schema.json`.
+3. Use `runtime.type: web` unless the game really needs a native engine build (`flatpak` or `windows`).
+4. Write `vgi.json` first and validate it against `schema/vgi-manifest.schema.json`.
 
 ## Must
 - Fully playable with a gamepad (standard mapping): A confirms, B goes back, Start pauses. Every menu works with the D-pad. No mouse or keyboard required.
 - Never use the Home button (button 16). It belongs to the system.
+- No fullscreen, exit or "back to site" buttons, and never call the Fullscreen API. The console is always full screen.
+- No links, redirects, new windows or embedded sites. Put website, support and donation links in `vgi.json` under `links`, and call `vgi.openLink(name)` if the game wants to show one.
+- No web-portal ad scripts or "more games" widgets when `vgi.system.runtime` is set.
 - Pause when a controller disconnects. Handle `vgi.on('suspend')`: save within 2 s, stop loops, timers and audio.
 - Keep text and important UI inside a 5 % safe area. Text at least 24 px at 1080p.
 - Work offline, and contact only the domains listed in `permissions.network`.
