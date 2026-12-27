@@ -3,7 +3,7 @@
 Follow these rules when you make an HTML5 game for VGI runtimes (TVES consoles, PCs, handhelds, phones). Full detail is in [spec/VGI-0.2.md](spec/VGI-0.2.md). VGI 0.2 is a draft.
 
 ## Before writing code
-1. **Pick a Game Class** (`pocket`, `arcade`, `classic3d`, `modern3d`, `showcase`) from the game's idea, and stay inside its budgets (spec section 2). A visual novel is `pocket`: it should never need gigabytes of memory.
+1. **Pick a Game Class** (`pocket`, `arcade`, `classic3d`, `modern3d`, `showcase`) from the game's idea, and stay inside its budgets (spec section 2). A visual novel is `pocket`: it should never need gigabytes of memory. Memory budgets matter most, because running out crashes the game. Read `vgi.system.memory.available` at start-up and lower quality instead of crashing.
 2. Choose the **base interface**: `gamepad` for standard VGI games. Add `touch` or other add-ons only if you implement them fully.
 3. Use `runtime.type: web` unless the game really needs a native engine build (`flatpak` or `windows`).
 4. Write `vgi.json` first and validate it against `schema/vgi-manifest.schema.json`.

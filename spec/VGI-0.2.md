@@ -24,15 +24,17 @@ In this document, a *runtime* in the sense of "system that runs games" is called
 
 A game declares one class. A class is a **guideline, not a hard limit**. Checkers warn when a game exceeds its class's budgets, and a developer MAY state a reason (`budgetNotes` in the manifest). Classes are ordered from lightest to heaviest:
 
-| Class | Typical games | Floor device (must run well) | Download | Memory | Rendering guide |
-|---|---|---|---|---|---|
-| `pocket` | Visual novels, puzzles, card/board games, pixel art | Budget phone or Chromebook, Pi 4 | ≤ 100 MB | ≤ 256 MB | Canvas 2D or WebGL |
-| `arcade` | 2D/2.5D action, side-scrollers, shmups | Pi 5, mid-range phone | ≤ 250 MB | ≤ 512 MB | WebGL2, ≤ 10k sprites |
-| `classic3d` | PS1 to GameCube/PS2-era 3D | Pi 5 at 720p; Intel Iris Xe laptop at 1080p | ≤ 500 MB | ≤ 1 GB | ≤ 300k triangles, ≤ 500 draw calls per frame |
-| `modern3d` | PS3/PS4-era 3D, PBR, streamed levels | Steam Deck; RTX 3050/3060-class PC | ≤ 2 GB | ≤ 3 GB | ≤ 2M triangles, ≤ 2,000 draw calls |
-| `showcase` | Photorealistic, large worlds | RTX 4070-class PC with WebGPU | ≤ 10 GB, streamed | `memory64` feature | WebGPU, no fixed cap |
+| Class | Typical games | Floor device (must run well) | Device memory floor | Download | Game memory | Rendering guide |
+|---|---|---|---|---|---|---|
+| `pocket` | Visual novels, puzzles, card/board games, pixel art | Budget phone or Chromebook, Pi 4 | 2 GB | ≤ 100 MB | ≤ 256 MB | Canvas 2D or WebGL |
+| `arcade` | 2D/2.5D action, side-scrollers, shmups | Pi 5, mid-range phone | 2 GB | ≤ 250 MB | ≤ 512 MB | WebGL2, ≤ 10k sprites |
+| `classic3d` | PS1 to GameCube/PS2-era 3D | Pi 5 at 720p; Intel Iris Xe laptop at 1080p | 4 GB | ≤ 500 MB | ≤ 1 GB | ≤ 300k triangles, ≤ 500 draw calls per frame |
+| `modern3d` | PS3/PS4-era 3D, PBR, streamed levels | Steam Deck; RTX 3050/3060-class PC | 8 GB | ≤ 2 GB | ≤ 3 GB | ≤ 2M triangles, ≤ 2,000 draw calls |
+| `showcase` | Photorealistic, large worlds | RTX 4070-class PC with WebGPU | 16 GB | ≤ 10 GB, streamed | `memory64` feature | WebGPU, no fixed cap |
 
 All budgets are *provisional*. The first load (before the title screen is interactive) SHOULD be ≤ 20 MB for `pocket` and `arcade` and ≤ 100 MB for the others.
+
+**Memory.** *Game memory* is the most a game should use at its peak: JavaScript heap, WebAssembly memory, decoded images and audio, and GPU textures and buffers together. *Device memory floor* is the installed memory of the smallest device the class targets. A console MUST report the memory actually available to a game (after the system, the menu and the browser) as `vgi.system.memory.available`, in megabytes. A game SHOULD check it at start-up and lower its quality settings, or tell the player, rather than crash. Checkers measure peak memory during a test run and warn when it exceeds the class budget. Running out of memory crashes a game, while a slow GPU only lowers its frame rate, so memory budgets matter more than any other.
 
 Floor devices MUST be popular, browser-capable hardware. VGI does not define classes for devices that few people own.
 
@@ -42,7 +44,8 @@ The VGI score describes how fast a device runs web games. It is measured **in th
 
 - **Log scale, one decimal place.** Each +1.0 means about **2.5 times** faster.
 - **Anchors (provisional):** Raspberry Pi 4 = **0.0**, Raspberry Pi 5 = **1.0**, RTX 5090-class gaming PC ≈ **9**. Scores above 9 are left for future hardware. Devices below 0 (Pi 3, Pi Zero 2 W) are legacy, and no class targets them.
-- **Sub-scores:** `cpu` (JS and WASM), `gpu` (WebGL2, and WebGPU where present), `memory` (memory available to a game). Each class sets a minimum for **each** sub-score. Browser games on fast PCs are usually limited by CPU before GPU, so one combined number would hide what matters.
+- **Sub-scores:** `cpu` (JS and WASM), `gpu` (WebGL2, and WebGPU where present), `memory`. Each class sets a minimum for **each** sub-score. Browser games on fast PCs are usually limited by CPU before GPU, so one combined number would hide what matters.
+- **Memory is reported in megabytes, not on the log scale:** `memory.available` (for one game, after everything else) and `memory.total` (installed). A number of megabytes is something a developer can act on.
 - Class minimums in score terms are to be set once the benchmark exists.
 
 ## 4. Required web platform
@@ -111,7 +114,7 @@ Games include `vgi.js` (0BSD). It talks to the runtime through `window.vgiHost` 
 | `vgi.keyboard(options)` → text | System on-screen keyboard |
 | `vgi.save.get(key)` / `vgi.save.set(key, value)` | Per-player save data |
 | `vgi.player` | The current player profile (name, avatar, language) |
-| `vgi.system` | Language, controller type, accessibility settings, `childSafe`, score, features |
+| `vgi.system` | Language, controller type, accessibility settings, `childSafe`, score, features, `memory.available` and `memory.total` (MB) |
 | `vgi.quit()` | Return to the runtime's menu |
 | `vgi.openLink(name)` | Show a link from the manifest's `links` (section 17) |
 | `vgi.licence.check()` → status | Whether the player holds a valid licence (section 18) |
@@ -215,4 +218,4 @@ The benchmark and the score's class minimums, the checker and conformance suite,
 
 ## 21. Changes since 0.1
 
-Added runtime types (section 16), the rules on full screen, links and leaving the game (17), optional licence hooks (18), and stores and catalogues including Flatpak stores through AppStream (19). Added `x-` extension fields and the new API calls `vgi.openLink`, `vgi.licence.check` and `vgi.system.runtime`.
+Added runtime types (section 16), the rules on full screen, links and leaving the game (17), optional licence hooks (18), and stores and catalogues including Flatpak stores through AppStream (19). Added device memory floors per class, memory measured in megabytes (`vgi.system.memory`), and peak-memory checks. Added `x-` extension fields and the new API calls `vgi.openLink`, `vgi.licence.check` and `vgi.system.runtime`.
