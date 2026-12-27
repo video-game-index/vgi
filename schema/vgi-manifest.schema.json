@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://video-game-index.github.io/schema/vgi-manifest-0.1.json",
-  "title": "VGI game manifest (vgi.json), draft 0.1",
+  "$id": "https://video-game-index.github.io/schema/vgi-manifest-0.2.json",
+  "title": "VGI game manifest (vgi.json), draft 0.2",
   "type": "object",
   "required": [
     "vgi",
@@ -22,7 +22,7 @@
   },
   "properties": {
     "vgi": {
-      "const": "0.1"
+      "const": "0.2"
     },
     "id": {
       "type": "string",
@@ -222,6 +222,120 @@
         "banner": {
           "type": "string",
           "description": "1920x1080 PNG or JPEG"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "web",
+            "flatpak",
+            "windows"
+          ],
+          "default": "web"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Flatpak app id (flatpak only)"
+        },
+        "base": {
+          "type": "string",
+          "description": "Frozen Flatpak runtime and version, e.g. org.freedesktop.Platform//24.08"
+        },
+        "arch": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "aarch64",
+              "x86_64",
+              "arm64"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "flatpak"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ref",
+              "base",
+              "arch"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "windows"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "arch"
+            ]
+          }
+        }
+      ]
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "website": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "support": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "donate": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "social": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^https://"
+          }
+        }
+      }
+    },
+    "licence": {
+      "type": "object",
+      "required": [
+        "store",
+        "keyId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "store": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "keyId": {
+          "type": "string"
+        },
+        "encrypted": {
+          "type": "boolean",
+          "default": false
         }
       }
     }

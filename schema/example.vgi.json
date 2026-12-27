@@ -1,16 +1,47 @@
 {
-  "vgi": "0.1",
+  "vgi": "0.2",
   "id": "org.example.puzzlegarden",
   "name": "Puzzle Garden",
   "version": "1.0.0",
   "entry": "index.html",
   "class": "pocket",
-  "interfaces": { "base": "gamepad", "addons": ["touch"] },
-  "players": { "min": 1, "max": 2 },
+  "interfaces": {
+    "base": "gamepad",
+    "addons": [
+      "touch"
+    ]
+  },
+  "players": {
+    "min": 1,
+    "max": 2
+  },
   "features": [],
-  "permissions": { "network": [] },
-  "rating": { "descriptors": { "violence": "none", "language": "none" } },
-  "monetization": { "purchases": false, "ads": false, "paidRandomItems": false },
-  "languages": ["en"],
-  "icons": { "icon": "icon.png", "banner": "banner.png" }
+  "permissions": {
+    "network": []
+  },
+  "rating": {
+    "descriptors": {
+      "violence": "none",
+      "language": "none"
+    }
+  },
+  "monetization": {
+    "purchases": false,
+    "ads": false,
+    "paidRandomItems": false
+  },
+  "languages": [
+    "en"
+  ],
+  "icons": {
+    "icon": "icon.png",
+    "banner": "banner.png"
+  },
+  "runtime": {
+    "type": "web"
+  },
+  "links": {
+    "website": "https://example.org/puzzlegarden",
+    "donate": "https://example.org/donate"
+  }
 }
